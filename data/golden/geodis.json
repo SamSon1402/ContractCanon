@@ -1,0 +1,22 @@
+{
+  "carrier_id": "geodis_road",
+  "contract_ref": "LB-8841",
+  "mode": "road",
+  "currency": "EUR",
+  "lanes": [
+    {"origin": "Lyon (69)", "dest": "Paris (75)", "rate": "0.42", "unit": "EUR/kg", "min_charge": "85"},
+    {"origin": "Marseille (13)", "dest": "Lille (59)", "rate": "0.51", "unit": "EUR/kg", "min_charge": "110"}
+  ],
+  "fuel_surcharge": {
+    "type": "indexed", "base_price": "1.55", "coefficient_pct": "0.58",
+    "index": "diesel_fr", "revision": "monthly"
+  },
+  "accessorials": [
+    {"code": "security_fee", "basis": "flat", "amount": "4.50", "currency": "EUR"},
+    {"code": "delivery_appointment", "basis": "flat", "amount": "12", "currency": "EUR"}
+  ],
+  "volumetric_factor": 330,
+  "payment_terms_days": 45,
+  "payment_end_of_month": true,
+  "schema_version": "3.2"
+}

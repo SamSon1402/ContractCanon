@@ -1,0 +1,17 @@
+DHL FREIGHT | RATE AGREEMENT #DE-2277
+Service: EURoad Connect — LTL road
+
+RATE TABLE (per shipment)
+DE Frankfurt >> FR Paris  | 0.39 EUR/kg | MIN 92 EUR
+NL Rotterdam >> DE Berlin | 0.44 EUR/kg | MIN 100 EUR
+Chargeable weight: greater of actual / 1cbm=333kg
+
+SURCHARGES & ACCESSORIALS
+Fuel Surcharge (FSC) ....... floating, DE diesel index
+   monthly, base 1.60 EUR/L @ 0.55 pct
+Toll / Maut fee ............ 3.2 pct of linehaul
+Tail-lift delivery ......... 18 EUR flat
+Notification before delivery 10 EUR
+
+TERMS
+Payment: net 30 days

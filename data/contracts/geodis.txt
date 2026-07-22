@@ -1,0 +1,17 @@
+GEODIS ROAD FREIGHT — TARIF NEGOCIE 2026
+Client ref: LB-8841 / Contrat cadre national
+
+— Grille tarifaire —
+Lyon (69) -> Paris (75) ....... 0,42 €/kg  (min. 85 €)
+Marseille (13) -> Lille (59) ... 0,51 €/kg (min. 110€)
+Poids taxe au reel ou volumetrique (1 m3 = 330 kg)
+
+— Surcharges —
+Surcharge carburant (SC) : indexee gazole, revisee 1er du mois
+  base ref = 1,55 €/L, coeff 0,58%
+Frais de surete / security fee : 4,50 € par envoi
+Prise de RDV livraison ......... 12 € forfait
+
+— Divers —
+Delai paiement : 45 jours fin de mois
+Assurance ad valorem : 0,25% valeur marchandise

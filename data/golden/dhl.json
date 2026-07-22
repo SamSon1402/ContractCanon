@@ -1,0 +1,23 @@
+{
+  "carrier_id": "dhl_freight",
+  "contract_ref": "DE-2277",
+  "mode": "road",
+  "currency": "EUR",
+  "lanes": [
+    {"origin": "DE Frankfurt", "dest": "FR Paris", "rate": "0.39", "unit": "EUR/kg", "min_charge": "92"},
+    {"origin": "NL Rotterdam", "dest": "DE Berlin", "rate": "0.44", "unit": "EUR/kg", "min_charge": "100"}
+  ],
+  "fuel_surcharge": {
+    "type": "indexed", "base_price": "1.60", "coefficient_pct": "0.55",
+    "index": "diesel_de", "revision": "monthly"
+  },
+  "accessorials": [
+    {"code": "toll_fee", "basis": "pct", "amount": "3.20", "currency": "EUR"},
+    {"code": "tail_lift", "basis": "flat", "amount": "18.00", "currency": "EUR"},
+    {"code": "delivery_appointment", "basis": "flat", "amount": "10.00", "currency": "EUR"}
+  ],
+  "volumetric_factor": 333,
+  "payment_terms_days": 30,
+  "payment_end_of_month": false,
+  "schema_version": "3.2"
+}

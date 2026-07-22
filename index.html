@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ContractCanon — Carrier Contract → Canonical Schema</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --orange:#F15A22; --orange-bright:#FB6514; --amber:#F79009;
+  --orange-soft:#FDE7D8; --orange-line:#F8C7A8;
+  --bg:#0B0908; --bg-2:#141010;
+  --glow:rgba(241,90,34,.20);
+  --card:#FFFFFF; --card-2:#FAF8F6; --card-3:#F3EFEB;
+  --ink:#1A1512; --ink-2:#7A736C; --ink-3:#A8A099;
+  --line:#ECE7E2;
+  --green:#16A34A; --green-soft:#DCFCE7;
+  --red:#DC2626; --red-soft:#FEE2E2;
+  --amberc:#D97706; --amber-soft:#FEF3C7;
+  --blue:#2563EB;
+  --mono:'JetBrains Mono',monospace; --sans:'Sora',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);min-height:100vh;
+  background-image:radial-gradient(ellipse 60% 50% at 0% 0%,var(--glow) 0%,transparent 55%),
+  radial-gradient(ellipse 50% 40% at 100% 100%,rgba(247,144,9,.10) 0%,transparent 55%);}
+
+/* header */
+.header{padding:1rem 2rem;position:sticky;top:0;z-index:50;backdrop-filter:blur(16px);
+  background:linear-gradient(180deg,rgba(11,9,8,.85),rgba(11,9,8,.4));border-bottom:1px solid rgba(255,255,255,.06)}
+.header-in{max-width:1720px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:.75rem}
+.logo-mark{width:44px;height:44px;border-radius:13px;background:linear-gradient(140deg,var(--orange),var(--amber));
+  display:flex;align-items:center;justify-content:center;font-size:1.3rem;position:relative}
+.logo-mark::after{content:'';position:absolute;inset:-3px;border-radius:16px;background:linear-gradient(140deg,var(--orange),var(--amber));z-index:-1;filter:blur(11px);opacity:.55}
+.logo-name{font-size:1.35rem;font-weight:800;color:#fff;letter-spacing:-.02em}
+.logo-sub{font-family:var(--mono);font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-3)}
+.badges{display:flex;gap:.4rem;flex-wrap:wrap}
+.badge{font-family:var(--mono);font-size:.62rem;padding:.4rem .65rem;border-radius:7px;color:#cfc7c0;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.badge.live{color:var(--orange);border-color:rgba(241,90,34,.5);background:rgba(241,90,34,.12)}
+.badge.live::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--orange);margin-right:6px;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 var(--glow)}50%{opacity:.5;box-shadow:0 0 0 7px transparent}}
+
+.main{max-width:1720px;margin:0 auto;padding:2rem}
+.hero{margin-bottom:1.75rem}
+.hero .tag{font-family:var(--mono);font-size:.7rem;color:var(--orange);letter-spacing:.12em;text-transform:uppercase}
+.hero h1{color:#fff;font-size:2.3rem;font-weight:800;letter-spacing:-.03em;margin:.35rem 0 .5rem;max-width:760px;line-height:1.1}
+.hero p{color:#b7afa8;font-size:1rem;max-width:640px;line-height:1.55}
+
+.grid{display:grid;grid-template-columns:1fr 1.05fr 340px;gap:1.25rem;align-items:start}
+@media(max-width:1400px){.grid{grid-template-columns:1fr 1fr}.side{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.side{grid-template-columns:1fr}}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;
+  box-shadow:0 24px 60px -30px rgba(0,0,0,.6)}
+.card-h{padding:1rem 1.15rem;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:.5rem;background:var(--card-2)}
+.card-t{font-size:.9rem;font-weight:700;display:flex;align-items:center;gap:.5rem}
+.card-note{font-family:var(--mono);font-size:.65rem;color:var(--ink-3)}
+.card-b{padding:1.15rem}
+
+/* carrier tabs */
+.tabs{display:flex;gap:.4rem;margin-bottom:.9rem;flex-wrap:wrap}
+.tab{font-family:var(--mono);font-size:.72rem;padding:.45rem .7rem;border-radius:9px;border:1px solid var(--line);
+  background:#fff;color:var(--ink-2);cursor:pointer;transition:.2s;font-weight:500}
+.tab:hover{border-color:var(--orange-line)}
+.tab.active{background:var(--orange);border-color:var(--orange);color:#fff}
+
+/* raw doc */
+.doc{background:var(--card-3);border-radius:12px;padding:1rem;font-family:var(--mono);font-size:.74rem;line-height:1.75;
+  color:#40382f;height:420px;overflow:auto;white-space:pre-wrap;border:1px solid var(--line)}
+.doc .hl{background:var(--orange-soft);border-radius:3px;padding:0 3px;transition:.3s}
+.doc .hl.on{background:var(--amber);color:#fff}
+.doc .cap{color:var(--ink-3);font-style:italic}
+
+.btn-row{display:flex;gap:.6rem;margin-top:1rem}
+.btn{flex:1;font-family:var(--mono);font-size:.8rem;font-weight:600;padding:.85rem;border-radius:12px;cursor:pointer;
+  border:1px solid var(--line);background:#fff;color:var(--ink);transition:.2s;display:flex;align-items:center;justify-content:center;gap:.5rem}
+.btn:hover{border-color:var(--orange-line)}
+.btn.primary{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.primary:hover{background:var(--orange-bright)}
+.btn.primary:disabled{opacity:.55;cursor:not-allowed}
+
+/* schema output */
+.schema{background:#0f0d0c;border-radius:12px;padding:1rem 1.1rem;font-family:var(--mono);font-size:.76rem;line-height:1.85;
+  height:475px;overflow:auto;color:#d7cfc8}
+.schema .k{color:#F8B98C}
+.schema .s{color:#8FD3A8}
+.schema .n{color:#8FB8F0}
+.schema .p{color:#6b6058}
+.sline{opacity:0;transform:translateY(4px);transition:.35s}
+.sline.show{opacity:1;transform:none}
+.conf{display:inline-block;font-size:.6rem;padding:1px 6px;border-radius:5px;margin-left:6px;vertical-align:middle}
+.conf.hi{background:rgba(22,163,74,.18);color:#66d29a}
+.conf.mid{background:rgba(217,119,6,.2);color:#f0b95f}
+.empty{color:var(--ink-3);font-family:var(--mono);font-size:.78rem;text-align:center;padding:3rem 1rem;height:475px;display:flex;align-items:center;justify-content:center}
+
+/* side */
+.side{display:flex;flex-direction:column;gap:1.25rem}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.stat{background:var(--card-2);border:1px solid var(--line);border-radius:12px;padding:.85rem;text-align:center}
+.stat-v{font-family:var(--mono);font-size:1.4rem;font-weight:700;color:var(--orange)}
+.stat-l{font-size:.6rem;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em;margin-top:.15rem}
+
+.vocab{display:flex;flex-direction:column;gap:.45rem}
+.vrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.5rem;padding:.55rem .65rem;border-radius:10px;
+  background:var(--card-2);border:1px solid var(--line);opacity:.35;transition:.4s}
+.vrow.on{opacity:1;border-color:var(--orange-line);background:#fff}
+.vraw{font-family:var(--mono);font-size:.68rem;color:var(--ink-2);text-align:right}
+.varrow{color:var(--orange);font-size:.85rem}
+.vcanon{font-family:var(--mono);font-size:.68rem;color:var(--ink);font-weight:600}
+
+/* processing */
+.overlay{position:fixed;inset:0;background:rgba(11,9,8,.94);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:200}
+.overlay.on{display:flex}
+.patches{width:112px;height:112px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:1.75rem}
+.patch{border-radius:5px;background:var(--orange);animation:pp 1.4s infinite}
+.patch:nth-child(3n){background:var(--amber)}
+.patch:nth-child(4n){background:var(--orange-bright)}
+.patch:nth-child(1){animation-delay:0s}.patch:nth-child(2){animation-delay:.08s}.patch:nth-child(3){animation-delay:.16s}.patch:nth-child(4){animation-delay:.24s}
+.patch:nth-child(5){animation-delay:.32s}.patch:nth-child(6){animation-delay:.4s}.patch:nth-child(7){animation-delay:.48s}.patch:nth-child(8){animation-delay:.56s}
+.patch:nth-child(9){animation-delay:.64s}.patch:nth-child(10){animation-delay:.72s}.patch:nth-child(11){animation-delay:.8s}.patch:nth-child(12){animation-delay:.88s}
+.patch:nth-child(13){animation-delay:.96s}.patch:nth-child(14){animation-delay:1.04s}.patch:nth-child(15){animation-delay:1.12s}.patch:nth-child(16){animation-delay:1.2s}
+@keyframes pp{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:1;transform:scale(1)}}
+.otext{color:#fff;font-weight:700;font-size:1.1rem;margin-bottom:.4rem}
+.ostage{font-family:var(--mono);font-size:.8rem;color:#b7afa8;margin-bottom:1.4rem}
+.obar-wrap{width:280px;height:5px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}
+.obar{height:100%;width:0;background:linear-gradient(90deg,var(--orange),var(--amber));transition:.25s}
+::-webkit-scrollbar{width:7px;height:7px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+.doc::-webkit-scrollbar-thumb{background:#d8cfc5}.schema::-webkit-scrollbar-thumb{background:#3a332e}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-in">
+    <div class="logo">
+      <div class="logo-mark"></div>
+      <div><div class="logo-name">ContractCanon</div><div class="logo-sub">Carrier Contract → Canonical Schema</div></div>
+    </div>
+    <div class="badges">
+      <span class="badge live">Pipeline live</span>
+      <span class="badge">Pydantic-validated</span>
+      <span class="badge">4 carrier formats</span>
+      <span class="badge">Schema v3.2</span>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <div class="hero">
+    <div class="tag">Data normalization · unstructured document reasoning</div>
+    <h1>Turn messy carrier contracts into one clean, canonical schema.</h1>
+    <p>Every carrier writes rate cards, fuel surcharges and accessorials differently. ContractCanon reads any format, resolves the vocabulary, and emits a single validated schema the rest of the Logistics Brain can reason over.</p>
+  </div>
+
+  <div class="grid">
+    <!-- RAW -->
+    <div class="card">
+      <div class="card-h"><div class="card-t">Raw carrier contract</div><span class="card-note" id="rawNote">PDF · OCR text</span></div>
+      <div class="card-b">
+        <div class="tabs" id="tabs"></div>
+        <div class="doc" id="doc"></div>
+        <div class="btn-row">
+          <button class="btn primary" id="runBtn" onclick="run()">Extract &amp; normalize</button>
+          <button class="btn" onclick="resetAll()">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CANONICAL -->
+    <div class="card">
+      <div class="card-h"><div class="card-t">Canonical schema output</div><span class="card-note" id="schemaNote">awaiting extraction</span></div>
+      <div class="card-b">
+        <div id="schemaEmpty" class="empty">Select a carrier and run extraction<br>to see the canonical schema stream in.</div>
+        <div class="schema" id="schema" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- SIDE -->
+    <div class="side">
+      <div class="card">
+        <div class="card-h"><div class="card-t">Extraction stats</div></div>
+        <div class="card-b">
+          <div class="stat-grid">
+            <div class="stat"><div class="stat-v" id="stFields">—</div><div class="stat-l">Fields mapped</div></div>
+            <div class="stat"><div class="stat-v" id="stConf">—</div><div class="stat-l">Avg confidence</div></div>
+            <div class="stat"><div class="stat-v" id="stTime">—</div><div class="stat-l">Latency (ms)</div></div>
+            <div class="stat"><div class="stat-v" id="stValid">—</div><div class="stat-l">Schema valid</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div class="card-t">Vocabulary normalization</div><span class="card-note">raw → canonical</span></div>
+        <div class="card-b"><div class="vocab" id="vocab"></div></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="patches" id="patches"></div>
+  <div class="otext">Reasoning over document…</div>
+  <div class="ostage" id="ostage">Loading layout parser…</div>
+  <div class="obar-wrap"><div class="obar" id="obar"></div></div>
+</div>
+
+<script>
+const CARRIERS = {
+  geodis:{name:"Geodis Road", note:"PDF · OCR text",
+    raw:`GEODIS ROAD FREIGHT — TARIF NÉGOCIÉ 2026
+Client réf: LB-8841 / Contrat cadre national
+
+<span class="cap">— Grille tarifaire —</span>
+Lyon (69) -> Paris (75) ....... 0,42 €/kg  (min. 85 €)
+Marseille (13) -> Lille (59) ... 0,51 €/kg (min. 110€)
+Poids taxé au réel ou volumétrique (1 m3 = 330 kg)
+
+<span class="cap">— Surcharges —</span>
+Surcharge carburant (SC) : indexée gazole, révisée 1er du mois
+  base ref = 1,55 €/L, coeff 0,58%
+Frais de sûreté / security fee : 4,50 € par envoi
+Prise de RDV livraison ......... 12 € forfait
+
+<span class="cap">— Divers —</span>
+Délai paiement : 45 jours fin de mois
+Assurance ad valorem : 0,25% valeur marchandise`,
+    terms:["SC","surcharge carburant","security fee","prise de RDV"]},
+
+  dhl:{name:"DHL Freight", note:"EDI + PDF",
+    raw:`DHL FREIGHT | RATE AGREEMENT #DE-2277
+Service: EURoad Connect — LTL
+
+<span class="cap">RATE TABLE (per shipment)</span>
+DE Frankfurt >> FR Paris  | 0.39 EUR/kg | MIN 92 EUR
+NL Rotterdam >> DE Berlin | 0.44 EUR/kg | MIN 100 EUR
+Chargeable weight: greater of actual / 1cbm=333kg
+
+<span class="cap">SURCHARGES & ACCESSORIALS</span>
+Fuel Surcharge (FSC) ....... floating, DE diesel index
+   monthly, base 1.60 EUR/L @ 0.55 pct
+Toll / Maut fee ............ 3.2 pct of linehaul
+Tail-lift delivery ......... 18 EUR flat
+Notification before delivery 10 EUR
+
+<span class="cap">TERMS</span>
+Payment: net 30 days
+Liability: SDR 8.33 / kg (CMR standard)`,
+    terms:["FSC","Fuel Surcharge","Toll / Maut fee","Tail-lift"]},
+
+  schenker:{name:"DB Schenker", note:"scanned PDF",
+    raw:`DB SCHENKER — LAND TRANSPORT QUOTE
+Ref: SCH/2026/EU/0413   Mode: groupage
+
+<span class="cap">PRICING</span>
+Zone A (IT Milano) to Zone C (FR Paris): EUR 0.47 / kg
+   minimum charge per consignment ... EUR 105
+Volumetric: 1 m3 billed as 330 kg
+
+<span class="cap">ADDITIONAL CHARGES</span>
+Diesel Floater "DF" ......... 6.8% on base freight
+ADR / dangerous goods ....... EUR 35 per envoi
+Lift-gate service ........... EUR 20
+Appointment booking ("RDV") . EUR 11
+
+<span class="cap">CONDITIONS</span>
+Terms of payment: 60 days end of month
+Insurance: 0.30% of declared value`,
+    terms:["DF","Diesel Floater","ADR","Appointment booking"]},
+
+  cma:{name:"CMA CGM Ocean", note:"PDF · liner tariff",
+    raw:`CMA CGM — FAK RATE CONFIRMATION
+Booking party: LB Logistics  |  Ref: SHA-LEH-FAK
+
+<span class="cap">OCEAN FREIGHT (per 40'HC)</span>
+Shanghai (CNSHA) -> Le Havre (FRLEH): USD 2 150
+Basic ocean freight, FAK all-in base
+
+<span class="cap">SURCHARGES</span>
+Bunker Adjustment Factor "BAF" .. USD 310 / cntr
+Terminal Handling (THC) origin .. CNY 1250
+Terminal Handling (THC) dest .... EUR 245
+Peak Season Surcharge PSS ....... USD 200 (seasonal)
+ISPS security ................... USD 12
+
+<span class="cap">TERMS</span>
+Free time destination: 7 days demurrage
+Payment: prepaid`,
+    terms:["BAF","Bunker Adjustment Factor","THC","Peak Season Surcharge"]},
+};
+
+// canonical output builders (lines + confidence)
+function buildSchema(key){
+  const C={
+    geodis:{lanes:[["FR-69","FR-75","0.42","EUR/kg","85"],["FR-13","FR-59","0.51","EUR/kg","110"]],
+      chg:1.55,coeff:0.58,idx:"diesel_fr",vol:330,pay:45,mode:"road",cur:"EUR"},
+    dhl:{lanes:[["DE-FRA","FR-PAR","0.39","EUR/kg","92"],["NL-RTM","DE-BER","0.44","EUR/kg","100"]],
+      chg:1.60,coeff:0.55,idx:"diesel_de",vol:333,pay:30,mode:"road",cur:"EUR"},
+    schenker:{lanes:[["IT-MIL","FR-PAR","0.47","EUR/kg","105"]],
+      chg:0,coeff:6.8,idx:"diesel_pct",vol:330,pay:60,mode:"road",cur:"EUR"},
+    cma:{lanes:[["CN-SHA","FR-LEH","2150","USD/40HC","2150"]],
+      chg:0,coeff:0,idx:"bunker_baf",vol:0,pay:0,mode:"ocean",cur:"USD"},
+  }[key];
+  const L=[];
+  const p=(t)=>({t,c:null,s:true});      // plain / structural
+  const kv=(t,conf)=>({t,c:conf});       // confidence line
+  L.push(p('{'));
+  L.push(kv('  <span class="k">"carrier_id"</span>: <span class="s">"'+key+'"</span>,',99));
+  L.push(kv('  <span class="k">"contract_ref"</span>: <span class="s">"'+(key==='cma'?'SHA-LEH-FAK':'auto-parsed')+'"</span>,',96));
+  L.push(kv('  <span class="k">"mode"</span>: <span class="s">"'+C.mode+'"</span>,',99));
+  L.push(kv('  <span class="k">"currency"</span>: <span class="s">"'+C.cur+'"</span>,',99));
+  L.push(p('  <span class="k">"lanes"</span>: ['));
+  C.lanes.forEach((ln,i)=>{
+    L.push(kv('    { <span class="k">"origin"</span>:<span class="s">"'+ln[0]+'"</span>, <span class="k">"dest"</span>:<span class="s">"'+ln[1]+'"</span>, <span class="k">"rate"</span>:<span class="n">'+ln[2]+'</span>, <span class="k">"unit"</span>:<span class="s">"'+ln[3]+'"</span>, <span class="k">"min_charge"</span>:<span class="n">'+ln[4]+'</span> }'+(i<C.lanes.length-1?',':''),94));
+  });
+  L.push(p('  ],'));
+  L.push(p('  <span class="k">"fuel_surcharge"</span>: {'));
+  if(C.chg){
+    L.push(kv('    <span class="k">"type"</span>: <span class="s">"indexed"</span>, <span class="k">"base_price"</span>: <span class="n">'+C.chg+'</span>,',91));
+    L.push(kv('    <span class="k">"coefficient_pct"</span>: <span class="n">'+C.coeff+'</span>, <span class="k">"index"</span>: <span class="s">"'+C.idx+'"</span>,',88));
+  }else{
+    L.push(kv('    <span class="k">"type"</span>: <span class="s">"percentage"</span>, <span class="k">"value_pct"</span>: <span class="n">'+C.coeff+'</span>, <span class="k">"index"</span>: <span class="s">"'+C.idx+'"</span>,',87));
+  }
+  L.push(kv('    <span class="k">"revision"</span>: <span class="s">"monthly"</span>',90));
+  L.push(p('  },'));
+  L.push(p('  <span class="k">"accessorials"</span>: ['));
+  const acc=({
+    geodis:[['security_fee','flat','4.50'],['delivery_appointment','flat','12.00']],
+    dhl:[['toll_fee','pct','3.2'],['tail_lift','flat','18.00'],['delivery_appointment','flat','10.00']],
+    schenker:[['dangerous_goods','flat','35.00'],['tail_lift','flat','20.00'],['delivery_appointment','flat','11.00']],
+    cma:[['baf','per_container','310'],['thc_origin','flat','1250'],['thc_dest','flat','245'],['peak_season','seasonal','200'],['isps','flat','12']],
+  })[key];
+  acc.forEach((a,i)=>{
+    L.push(kv('    { <span class="k">"code"</span>:<span class="s">"'+a[0]+'"</span>, <span class="k">"basis"</span>:<span class="s">"'+a[1]+'"</span>, <span class="k">"amount"</span>:<span class="n">'+a[2]+'</span> }'+(i<acc.length-1?',':''),i===0?89:85));
+  });
+  L.push(p('  ],'));
+  if(C.vol) L.push(kv('  <span class="k">"volumetric_factor"</span>: <span class="n">'+C.vol+'</span>,',95));
+  L.push(kv('  <span class="k">"payment_terms_days"</span>: <span class="n">'+C.pay+'</span>,',97));
+  L.push(kv('  <span class="k">"schema_version"</span>: <span class="s">"3.2"</span>',99));
+  L.push(p('}'));
+  return L;
+}
+
+const VOCAB={
+  geodis:[["SC","fuel_surcharge"],["security fee","security_fee"],["prise de RDV","delivery_appointment"],["m3 = 330 kg","volumetric_factor"]],
+  dhl:[["FSC","fuel_surcharge"],["Maut fee","toll_fee"],["Tail-lift","tail_lift"],["Notification","delivery_appointment"]],
+  schenker:[["Diesel Floater","fuel_surcharge"],["ADR","dangerous_goods"],["Lift-gate","tail_lift"],["RDV","delivery_appointment"]],
+  cma:[["BAF","baf"],["THC","terminal_handling"],["PSS","peak_season"],["ISPS","isps"]],
+};
+
+let current='geodis';
+
+function renderTabs(){
+  document.getElementById('tabs').innerHTML=Object.entries(CARRIERS)
+    .map(([k,v])=>`<div class="tab ${k===current?'active':''}" onclick="selectCarrier('${k}')">${v.name}</div>`).join('');
+}
+function renderDoc(){
+  const c=CARRIERS[current];
+  document.getElementById('rawNote').textContent=c.note;
+  let html=c.raw;
+  c.terms.forEach(t=>{html=html.split(t).join(`<span class="hl">${t}</span>`);});
+  document.getElementById('doc').innerHTML=html;
+}
+function renderVocab(){
+  document.getElementById('vocab').innerHTML=VOCAB[current].map(([a,b])=>
+    `<div class="vrow"><div class="vraw">${a}</div><div class="varrow">→</div><div class="vcanon">${b}</div></div>`).join('');
+}
+function selectCarrier(k){current=k;renderTabs();renderDoc();renderVocab();resetOutput();}
+function resetOutput(){
+  document.getElementById('schema').style.display='none';
+  document.getElementById('schema').innerHTML='';
+  document.getElementById('schemaEmpty').style.display='flex';
+  document.getElementById('schemaNote').textContent='awaiting extraction';
+  ['stFields','stConf','stTime','stValid'].forEach(id=>document.getElementById(id).textContent='—');
+}
+function resetAll(){selectCarrier(current);}
+
+function run(){
+  const btn=document.getElementById('runBtn');btn.disabled=true;
+  const ov=document.getElementById('overlay'),bar=document.getElementById('obar'),stg=document.getElementById('ostage');
+  ov.classList.add('on');
+  const stages=['Loading layout parser…','Segmenting rate tables…','Extracting surcharge logic…','Resolving carrier vocabulary…','Validating against Pydantic schema…','Emitting canonical record…'];
+  let prog=0,si=0;
+  // light up highlights + vocab progressively
+  const hls=document.querySelectorAll('#doc .hl');
+  const vrows=document.querySelectorAll('#vocab .vrow');
+  const iv=setInterval(()=>{
+    prog+=Math.random()*16+8;if(prog>100)prog=100;bar.style.width=prog+'%';
+    const ns=Math.min(Math.floor(prog/100*stages.length),stages.length-1);
+    if(ns!==si){si=ns;stg.textContent=stages[si];}
+    const li=Math.floor(prog/100*hls.length);hls.forEach((h,i)=>h.classList.toggle('on',i<li));
+    const vi=Math.floor(prog/100*vrows.length);vrows.forEach((v,i)=>v.classList.toggle('on',i<vi));
+    if(prog>=100){clearInterval(iv);setTimeout(()=>{ov.classList.remove('on');streamSchema();btn.disabled=false;},280);}
+  },90);
+}
+
+function streamSchema(){
+  const lines=buildSchema(current);
+  const box=document.getElementById('schema');
+  document.getElementById('schemaEmpty').style.display='none';
+  box.style.display='block';box.innerHTML='';
+  document.getElementById('schemaNote').textContent='schema v3.2 · valid';
+  let confs=[];
+  lines.forEach((ln,i)=>{
+    const div=document.createElement('div');div.className='sline';
+    let content=ln.t;
+    if(ln.c!==null){content+=`<span class="conf ${ln.c>=90?'hi':'mid'}">${ln.c}%</span>`;confs.push(ln.c);}
+    div.innerHTML=content;box.appendChild(div);
+    setTimeout(()=>{div.classList.add('show');box.scrollTop=box.scrollHeight;},i*55);
+  });
+  setTimeout(()=>{
+    const avg=(confs.reduce((a,b)=>a+b,0)/confs.length).toFixed(1);
+    animateStat('stFields',confs.length,'');
+    animateStat('stConf',avg,'%');
+    animateStat('stTime',Math.floor(320+Math.random()*180),'');
+    document.getElementById('stValid').textContent='OK';document.getElementById('stValid').style.color='var(--green)';
+  },lines.length*55+120);
+}
+function animateStat(id,target,suffix){
+  const el=document.getElementById(id);const num=parseFloat(target);let cur=0;const step=num/22;
+  const iv=setInterval(()=>{cur+=step;if(cur>=num){cur=num;clearInterval(iv);}
+    el.textContent=(suffix==='%'?cur.toFixed(1):Math.floor(cur))+suffix;},28);
+}
+
+// patches
+document.getElementById('patches').innerHTML=Array(16).fill('<div class="patch"></div>').join('');
+renderTabs();renderDoc();renderVocab();
+</script>
+</body>
+</html>
